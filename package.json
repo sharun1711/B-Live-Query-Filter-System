@@ -1,0 +1,25 @@
+{
+  "name": "live-query-filter-system",
+  "version": "1.0.0",
+  "description": "Interactive Resume & Engineering Portfolio powered by a Live Query Filter System with debounced search, multi-category filtering, and server-side pagination.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "resume",
+    "portfolio",
+    "search",
+    "debounce",
+    "pagination",
+    "full-stack",
+    "nodejs"
+  ],
+  "license": "MIT"
+}

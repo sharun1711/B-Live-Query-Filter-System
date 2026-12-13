@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sharun — Interactive Resume &amp; Live Query Filter System</title>
+  <meta
+    name="description"
+    content="Interactive full-stack developer resume powered by a debounced multi-parameter search, multi-category filter, and server-side pagination engine."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css?v=3" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="profile-block">
+        <div class="profile-top-row">
+          <span class="availability-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="profileAvailability">Available for Full-Stack Roles</span>
+          </span>
+          <span class="location-pill" id="profileLocation">India · Open to Remote &amp; Hybrid</span>
+        </div>
+
+        <h1 class="profile-name">
+          <span id="profileName">Sharun</span>
+          <span class="profile-role" id="profileHeadline">Full-Stack Software Engineer</span>
+        </h1>
+
+        <p class="profile-summary" id="profileSummary">
+          Full-stack developer focused on responsive web architectures, low-latency REST APIs,
+          database performance, and clean interactive user interfaces.
+        </p>
+
+        <div class="profile-meta-row">
+          <div class="stat-pills" id="profileStats">
+            <span class="stat-pill"><strong>Core Stack:</strong> JS / TS / Node / SQL</span>
+            <span class="stat-pill"><strong>Architecture:</strong> REST · SSR · SPA</span>
+            <span class="stat-pill"><strong>Focus:</strong> Speed &amp; Usability</span>
+          </div>
+          <div class="header-actions no-print">
+            <a class="btn btn-ghost" id="githubLink" href="https://github.com/sharun-dev" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+            <a class="btn btn-ghost" id="linkedinLink" href="https://linkedin.com/in/sharun-dev" target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+            <a class="btn btn-ghost" id="emailLink" href="mailto:sharun@example.dev">
+              Contact
+            </a>
+            <button type="button" class="btn btn-ghost" id="printBtn" title="Print or save resume as PDF">
+              Print PDF
+            </button>
+            <button type="button" class="btn btn-icon" id="themeToggle" aria-label="Toggle color theme" title="Toggle theme">
+              <span id="themeIcon" aria-hidden="true">☾</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Left Sidebar: Multi-Category Checkboxes & Quick Stats -->
+    <aside class="filters-sidebar no-print" aria-label="Category filters">
+      <div class="panel sidebar-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Categories</h2>
+            <p class="panel-subtitle">Multi-select OR filtering</p>
+          </div>
+          <button type="button" class="text-btn" id="clearCategoriesBtn">Clear</button>
+        </div>
+
+        <div class="category-list" id="categoryCheckboxes" role="group" aria-label="Filter by category">
+          <!-- Populated dynamically from /api/search facets -->
+        </div>
+
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-secondary btn-full" id="selectAllCategoriesBtn">
+            Select All Categories
+          </button>
+        </div>
+      </div>
+
+      <div class="panel sidebar-panel telemetry-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Debounce Metrics</h2>
+            <p class="panel-subtitle">350ms window + AbortController</p>
+          </div>
+        </div>
+        <dl class="metrics-grid">
+          <div class="metric-box">
+            <dt>Keystrokes</dt>
+            <dd id="metricKeystrokes">0</dd>
+          </div>
+          <div class="metric-box">
+            <dt>API Calls</dt>
+            <dd id="metricApiCalls">0</dd>
+          </div>
+          <div class="metric-box">
+            <dt>Saved</dt>
+            <dd id="metricSaved">0%</dd>
+          </div>
+          <div class="metric-box">
+            <dt>Latency</dt>
+            <dd id="metricLatency">—</dd>
+          </div>
+        </dl>
+
+        <label class="toggle-row" for="simulateDelayToggle">
+          <span>
+            <strong>Simulate 350ms network</strong>
+            <small>Preview skeleton loading state</small>
+          </span>
+          <input type="checkbox" id="simulateDelayToggle" />
+        </label>
+      </div>
+    </aside>
+
+    <!-- Right Content: Search Input, Live API Preview, Cards Grid, Pagination -->
+    <section class="results-section" aria-label="Resume search results">
+      <div class="search-toolbar no-print">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search skills, projects, stacks (e.g. Node, React, PostgreSQL, Debounce)..."
+            autocomplete="off"
+            aria-label="Search resume items"
+          />
+          <div class="search-right-controls">
+            <span class="search-spinner" id="searchSpinner" aria-hidden="true"></span>
+            <kbd class="kbd-hint" id="kbdHint" title="Press / to focus search">/</kbd>
+            <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="Clear search" hidden>
+              &times;
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-controls">
+          <label class="limit-control" for="limitSelect">
+            <span>Per page</span>
+            <select id="limitSelect" aria-label="Results per page">
+              <option value="6" selected>6</option>
+              <option value="9">9</option>
+              <option value="12">12</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Live API Query Inspector -->
+      <div class="api-inspector no-print" aria-live="polite">
+        <span class="api-method">GET</span>
+        <code class="api-url" id="liveApiUrl">/api/search?page=1&amp;limit=6</code>
+        <span class="api-status-badge" id="apiStatusBadge">Ready</span>
+      </div>
+
+      <!-- Active Filter Chips & Result Count -->
+      <div class="results-meta-bar">
+        <p class="results-count" id="resultsCount" aria-live="polite">
+          Loading resume catalog...
+        </p>
+        <div class="active-chips no-print" id="activeChips"></div>
+      </div>
+
+      <!-- Grid Container (Results / Skeletons / Empty / Error) -->
+      <div id="resultsGrid" class="results-grid" aria-busy="false"></div>
+
+      <!-- Pagination Controls -->
+      <nav class="pagination-bar no-print" id="paginationBar" aria-label="Pagination">
+        <button type="button" class="btn btn-secondary" id="prevPageBtn" disabled>
+          &larr; Previous
+        </button>
+        <div class="page-numbers" id="pageNumbers"></div>
+        <button type="button" class="btn btn-secondary" id="nextPageBtn" disabled>
+          Next &rarr;
+        </button>
+      </nav>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        Built as a full-stack <strong>Live Query Filter System</strong> resume showcase —
+        Node.js REST API, 350ms debounced queries, multi-category filtering, and URL-synced pagination.
+      </p>
+      <p class="footer-note">Press <kbd>/</kbd> to search &middot; Click any card for architecture details</p>
+    </div>
+  </footer>
+
+  <!-- Accessible Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-badges">
+          <span class="badge" id="modalCategory">Category</span>
+          <span class="badge badge-muted" id="modalPeriod">2026</span>
+          <span class="badge badge-accent" id="modalImpact">Impact</span>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <h2 class="modal-title" id="modalTitle">Project Title</h2>
+      <p class="modal-subtitle" id="modalSubtitle">Subtitle</p>
+      <p class="modal-description" id="modalDescription"></p>
+
+      <div class="modal-section">
+        <h3>Key Engineering Highlights</h3>
+        <ul class="modal-highlights" id="modalHighlights"></ul>
+      </div>
+
+      <div class="modal-section">
+        <h3>Technologies &amp; Concepts</h3>
+        <div class="tag-list" id="modalTags"></div>
+      </div>
+
+      <div class="modal-footer">
+        <a class="btn btn-primary" id="modalExternalLink" href="#" target="_blank" rel="noreferrer" hidden>
+          Open Reference &rarr;
+        </a>
+        <button type="button" class="btn btn-secondary" id="modalDoneBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js?v=3"></script>
+</body>
+</html>
